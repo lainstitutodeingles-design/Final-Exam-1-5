@@ -49,6 +49,18 @@
   .done{margin-top:18px;background:var(--surface);border:2px solid var(--ok);border-radius:var(--r);box-shadow:var(--shadow);padding:30px 22px;text-align:center}
   .done .ic{font-size:46px}.done h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:8px 0 6px}.done p{color:var(--muted);font-size:15px;margin:4px 0}
   .closer{margin-top:24px;text-align:center;color:var(--muted);font-size:13px}a.credit{color:var(--accent);text-decoration:none;font-weight:700}
+  #report{display:none;padding:18px;color:#111;background:#fff;font-family:var(--sans)}
+  #report h2{font-size:20px;margin:0 0 4px;color:#111;font-family:var(--serif)}
+  #report .meta{font-size:13px;color:#333;margin:2px 0}
+  #report .uh{font-weight:800;margin:14px 0 6px;border-bottom:2px solid #111;padding-bottom:2px;font-size:14px;color:#111}
+  #report .rq{margin:9px 0;page-break-inside:avoid}
+  #report .rqt{font-weight:700;font-size:13px;margin-bottom:3px;color:#111}
+  #report .ro{display:block;font-size:12.5px;padding:2px 7px;border-radius:4px;margin:1px 0;color:#222}
+  #report .ro.correct{background:#C9F0D6;color:#06713a;font-weight:700}
+  #report .ro.wrong{color:#b00020;font-weight:700}
+  body.printing .top-bar,body.printing #app,body.printing .closer,body.printing .actions{display:none!important}
+  body.printing #report{display:block}
+  @media print{ .top-bar,.actions,#app,.closer{display:none!important} #report{display:block!important} @page{margin:14mm} }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -60,7 +72,7 @@
 
 <div class="wrap">
   <header class="hero">
-    <div class="kicker">English · A1 · Examen final (1 intento)</div>
+    <div class="kicker">English · A1 · Examen final (1 intento) · v6</div>
     <h1>Examen final — 100 preguntas</h1>
     <p class="lede">Completá tu nombre y respondé las 100 preguntas (20 por unidad). Tenés <b>un solo intento</b>: al tocar <b>Finalizar y enviar</b>, el examen se cierra y el resultado le llega a tu profe.</p>
   </header>
@@ -228,18 +240,48 @@ board.addEventListener('click',e=>{
 function showDone(nombre, waUrl){
   document.getElementById('app').innerHTML =
     `<div class="done"><div class="ic">📲</div><h2>¡Último paso!</h2>`+
-    `<p>Gracias${nombre?`, <b>${nombre}</b>`:''}. Para entregar, enviá el resultado a tu profe por WhatsApp.</p>`+
-    `<p><a class="btn send" style="display:inline-block;text-decoration:none;margin-top:12px" href="${waUrl}" target="_blank" rel="noopener">Enviar por WhatsApp ✅</a></p>`+
-    `<p style="margin-top:10px">Se abre WhatsApp con el resultado ya escrito: solo tocá el botón <b>enviar</b> (➤).</p></div>`;
+    `<p>Gracias${nombre?`, <b>${nombre}</b>`:''}. Enviá el resultado a tu profe por WhatsApp y descargá el PDF del examen.</p>`+
+    `<p><a class="btn send" style="display:inline-block;text-decoration:none;margin-top:12px" href="${waUrl}" target="_blank" rel="noopener">1) Enviar resumen por WhatsApp ✅</a></p>`+
+    `<p><button class="btn" id="pdfbtn" style="background:var(--accent);color:#fff">2) Descargar examen en PDF 📄</button></p>`+
+    `<p style="margin-top:10px">Tocá <b>Guardar como PDF</b> en el menú de impresión. Después podés adjuntar ese PDF en el mismo chat de WhatsApp.</p></div>`;
   document.getElementById('bar').style.display='none';
   document.getElementById('warn').style.display='none';
+  var pb=document.getElementById('pdfbtn'); if(pb) pb.addEventListener('click',downloadPDF);
 }
+function buildReport(){
+  const r=window.__rep; if(!r) return;
+  const old=document.getElementById('report'); if(old) old.remove();
+  const el=document.createElement('div'); el.id='report';
+  let h=`<h2>Examen final — Unidades 1 a 5</h2>`+
+    `<p class="meta">Nombre: <b>${r.name||'-'}</b> &nbsp;·&nbsp; Curso: ${r.com||'-'} &nbsp;·&nbsp; Fecha: ${r.when}</p>`+
+    `<p class="meta">Puntaje: <b>${r.score}/${r.max} (${r.pct}%)</b></p>`;
+  let curU=-1, n=0;
+  r.flat.forEach(q=>{
+    if(q.ui!==curU){ curU=q.ui; n=0; h+=`<div class="uh">${UNITS[q.ui].u}</div>`; }
+    n++;
+    h+=`<div class="rq"><div class="rqt">${n}. ${q.q}</div>`;
+    q.o.forEach(op=>{
+      const isC=norm(op)===norm(q.a), isX=q.chosen&&norm(op)===norm(q.chosen);
+      let cls='ro'; if(isC) cls+=' correct'; else if(isX) cls+=' wrong';
+      h+=`<div class="${cls}">${op}${isX?' ← tu respuesta':''}${isC?'  ✔ correcta':''}</div>`;
+    });
+    if(!q.chosen) h+=`<div class="ro wrong">(sin responder)</div>`;
+    h+=`</div>`;
+  });
+  el.innerHTML=h; document.body.appendChild(el);
+}
+function downloadPDF(){ buildReport(); document.body.classList.add('printing'); setTimeout(function(){ try{window.print();}catch(e){} },60); }
+window.addEventListener('afterprint',function(){ document.body.classList.remove('printing'); });
 function showAlready(when){
+  const hasRep = !!(window.__rep && window.__rep.flat);
   document.getElementById('app').innerHTML =
     `<div class="done" style="border-color:var(--coral)"><div class="ic">🔒</div><h2>Ya hiciste este examen</h2>`+
-    `<p>Se registró tu entrega${when?` el <b>${when}</b>`:''}.</p><p>Este examen es de un solo intento.</p></div>`;
+    `<p>Se registró tu entrega${when?` el <b>${when}</b>`:''}.</p><p>Este examen es de un solo intento.</p>`+
+    (hasRep?`<p><button class="btn" id="pdfbtn" style="background:var(--accent);color:#fff;margin-top:12px">Descargar examen en PDF 📄</button></p><p style="margin-top:8px">Podés descargar tu examen con las respuestas correctas para controlar.</p>`:`<p style="margin-top:12px;color:var(--muted)">El PDF para descargar queda disponible en el mismo celular donde rendiste.</p>`)+
+    `</div>`;
   document.getElementById('bar').style.display='none';
   document.getElementById('warn').style.display='none';
+  var pb=document.getElementById('pdfbtn'); if(pb) pb.addEventListener('click',downloadPDF);
 }
 
 sendBtn.addEventListener('click', async ()=>{
@@ -267,13 +309,17 @@ sendBtn.addEventListener('click', async ()=>{
   document.querySelectorAll('.qitem,.namecard').forEach(el=>el.classList.add('locked'));
   sendBtn.disabled=true; astatus.textContent='';
   try{ localStorage.setItem('exam_'+EXAM_ID, when); }catch(e){}
+  const flat=[]; let gi=0;
+  UNITS.forEach((u,ui)=>{ u.qs.forEach(it=>{ flat.push({ui:ui,q:it.q,o:it.o,a:it.a,chosen:(items[gi]&&items[gi].dataset.value)||""}); gi++; }); });
+  window.__rep={name:name, com:com, score:score, max:items.length, pct:pct, when:when, flat:flat};
+  try{ localStorage.setItem('examrep_'+EXAM_ID, JSON.stringify(window.__rep)); }catch(e){}
   showDone(name, waUrl);
-  try{ window.open(waUrl,'_blank'); }catch(e){}
 });
 
 /* init */
+try{ if(new URLSearchParams(location.search).get('reset')==='1'){ localStorage.removeItem('exam_'+EXAM_ID); localStorage.removeItem('examrep_'+EXAM_ID); } }catch(e){}
 const prev=doneBefore();
-if(prev){ showAlready(prev); } else { render(); updateCount(); }
+if(prev){ try{ window.__rep=JSON.parse(localStorage.getItem('examrep_'+EXAM_ID)||'null'); }catch(e){} showAlready(prev); } else { render(); updateCount(); }
 const root=document.documentElement;
 document.getElementById('theme').addEventListener('click',()=>{ const cur=root.getAttribute('data-theme'); const isDark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches; root.setAttribute('data-theme', isDark?'light':'dark'); });
 </script>
