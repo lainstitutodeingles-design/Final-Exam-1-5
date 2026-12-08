@@ -1,0 +1,277 @@
+<title>Final Exam 1-5</title>
+<style>
+  :root{
+    --bg:#FBFAF6; --surface:#FFFFFF; --surface-2:#F4F1EA; --ink:#20303A; --muted:#66757E; --line:#E7E1D5;
+    --accent:#0E7C86; --accent-soft:#DCEFEF; --coral:#E8613C; --ok:#1F9D63; --ok-soft:#E1F3E9; --bad:#D2453F; --bad-soft:#FBE6E4; --chip:#EFEAE0;
+    --shadow:0 1px 2px rgba(28,40,46,.06), 0 6px 20px rgba(28,40,46,.06); --r:14px;
+    --serif:"Fraunces",Georgia,serif; --sans:"Mulish",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Space Mono",ui-monospace,Menlo,monospace;
+  }
+  :root:not([data-theme="light"]){@media (prefers-color-scheme:dark){
+    --bg:#12181B; --surface:#1A2226; --surface-2:#222C31; --ink:#E9EEF0; --muted:#9AAAB2; --line:#2C383E;
+    --accent:#4FC3CE; --accent-soft:#193338; --coral:#F0784F; --ok:#4FBE85; --ok-soft:#173026; --bad:#E9736C; --bad-soft:#331d1c; --chip:#2A353B;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.32);}}
+  :root[data-theme="dark"]{
+    --bg:#12181B; --surface:#1A2226; --surface-2:#222C31; --ink:#E9EEF0; --muted:#9AAAB2; --line:#2C383E;
+    --accent:#4FC3CE; --accent-soft:#193338; --coral:#F0784F; --ok:#4FBE85; --ok-soft:#173026; --bad:#E9736C; --bad-soft:#331d1c; --chip:#2A353B;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.32);}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 90px}
+  .top-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-block:10px;margin-bottom:20px}
+  .top-in{max-width:720px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+  .top-title{font-family:var(--serif);font-weight:600;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-title b{color:var(--accent)}
+  .score{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;font-weight:700}.score b{color:var(--ink)}
+  .theme{border:1px solid var(--line);background:var(--surface);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:15px;flex:none}
+  header.hero{padding:12px 0 4px}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--coral);font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:.2em 0 .1em}
+  .lede{color:var(--muted);font-size:14.5px;max-width:60ch}.lede b{color:var(--ink);font-weight:700}
+  .namecard{margin-top:16px;background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.field:last-child{margin-bottom:0}
+  .field label{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .field input{font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px}
+  .field input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+  .part-label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;font-weight:700;margin:30px 0 2px;background:var(--accent);padding:8px 14px;border-radius:9px}
+  .qitem{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:13px 15px;margin-top:11px}
+  .qtext{font-weight:700;font-size:15px;margin-bottom:9px}.qtext .qn{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:6px}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:9px;padding:8px 11px;cursor:pointer;font-size:14.5px;font-weight:600;color:var(--ink);width:100%;text-align:left;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt .k{font-family:var(--mono);font-size:12px;color:var(--muted);width:18px;flex:none}
+  .opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}.opt[aria-pressed="true"] .k{color:var(--accent)}
+  .locked{pointer-events:none;opacity:.55}
+  .actions{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .btn{font-family:var(--sans);font-weight:800;font-size:15px;border-radius:11px;cursor:pointer;padding:12px 24px;border:0;transition:.15s}
+  .btn.send{background:var(--coral);color:#fff}.btn.send:hover{filter:brightness(1.06)}.btn.send:disabled{opacity:.55;cursor:not-allowed}
+  .astatus{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--muted)}
+  .done{margin-top:18px;background:var(--surface);border:2px solid var(--ok);border-radius:var(--r);box-shadow:var(--shadow);padding:30px 22px;text-align:center}
+  .done .ic{font-size:46px}.done h2{font-family:var(--serif);font-weight:600;font-size:25px;margin:8px 0 6px}.done p{color:var(--muted);font-size:15px;margin:4px 0}
+  .closer{margin-top:24px;text-align:center;color:var(--muted);font-size:13px}a.credit{color:var(--accent);text-decoration:none;font-weight:700}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="top-bar"><div class="top-in">
+  <span class="top-title"><b>La Academia</b> · Examen final 1–5</span>
+  <span class="score" id="gcount"><b>0</b>/100</span>
+  <button class="theme" id="theme" aria-label="Cambiar tema">◐</button>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">English · A1 · Examen final (1 intento)</div>
+    <h1>Examen final — 100 preguntas</h1>
+    <p class="lede">Completá tu nombre y respondé las 100 preguntas (20 por unidad). Tenés <b>un solo intento</b>: al tocar <b>Finalizar y enviar</b>, el examen se cierra y el resultado le llega a tu profe.</p>
+  </header>
+  <div id="app">
+    <div class="namecard">
+      <div class="field"><label for="stName">Nombre y apellido</label><input id="stName" type="text" autocomplete="name" placeholder="Ej: Sofía Gómez"></div>
+      <div class="field"><label for="stCom">Curso / Comisión (opcional)</label><input id="stCom" type="text" autocomplete="off" placeholder="Ej: 1° B"></div>
+    </div>
+    <div id="board"></div>
+  </div>
+  <div class="closer"><p id="warn">⚠️ Una vez que toques “Finalizar y enviar” no vas a poder cambiar nada ni volver a hacer el examen.</p><p style="margin-top:10px">Material interactivo · <a class="credit" href="#">La Academia — Instituto de Inglés</a></p></div>
+</div>
+<div class="actions" id="bar">
+  <button class="btn send" id="send">Finalizar y enviar por WhatsApp</button>
+  <span class="astatus" id="astatus"></span>
+</div>
+
+<script>
+/* Número de WhatsApp del profe (54 9 + área + número, solo dígitos) */
+const WA = "5493794722463";
+const EXAM_ID = "final-100-v1"; // cambialo para habilitar un nuevo intento
+
+const UNITS=[
+{u:"Unit 1 · to be, pronouns, nationalities", qs:[
+ {q:"He ___ my teacher.",o:["am","is","are"],a:"is"},
+ {q:"We ___ in class now.",o:["is","are","am"],a:"are"},
+ {q:"You ___ late!",o:["is","are","am"],a:"are"},
+ {q:"I ___ tired. (negativo)",o:["am not","isn't","aren't"],a:"am not"},
+ {q:"___ she your sister?",o:["Is","Are","Am"],a:"Is"},
+ {q:"___ they ready?",o:["Are","Is","Am"],a:"Are"},
+ {q:"It ___ a nice day.",o:["is","are","am"],a:"is"},
+ {q:"___ name is Carlos. (yo)",o:["My","Your","His"],a:"My"},
+ {q:"Lucía is here. ___ bag is blue.",o:["Her","His","Your"],a:"Her"},
+ {q:"Pablo is my friend. ___ phone is new.",o:["His","Her","My"],a:"His"},
+ {q:"Is this ___ pen? (vos)",o:["your","my","his"],a:"your"},
+ {q:"Messi is from Argentina. He's ___.",o:["Argentinian","Argentina","Argentine's"],a:"Argentinian"},
+ {q:"The car is from Germany. It's ___.",o:["German","Germany","Germanish"],a:"German"},
+ {q:"She's from France. She's ___.",o:["French","France","Frenchish"],a:"French"},
+ {q:"It's ___ orange.",o:["an","a","the"],a:"an"},
+ {q:"It's ___ house.",o:["a","an","the"],a:"a"},
+ {q:"___ old are you?",o:["How","Who","What"],a:"How"},
+ {q:"___ is your English teacher?",o:["Who","What","Where"],a:"Who"},
+ {q:"Good morning! ___ are you?",o:["How","Who","When"],a:"How"},
+ {q:"___ day is it today?",o:["What","Who","Where"],a:"What"},
+]},
+{u:"Unit 2 · to be (plural), there, a/an, plurals, numbers", qs:[
+ {q:"___ you and Ana sisters?",o:["Are","Is","Am"],a:"Are"},
+ {q:"No, we ___.",o:["aren't","isn't","am not"],a:"aren't"},
+ {q:"They ___ my parents.",o:["'re","'s","'m"],a:"'re"},
+ {q:"___ you students? Yes, we ___.",o:["Are … are","Is … is","Am … am"],a:"Are … are"},
+ {q:"___ are three cafés here.",o:["There","Their","They're"],a:"There"},
+ {q:"___ house is big. (de ellos)",o:["Their","There","They're"],a:"Their"},
+ {q:"___ my friends.",o:["They're","Their","There"],a:"They're"},
+ {q:"It's ___ egg.",o:["an","a","the"],a:"an"},
+ {q:"It's ___ book.",o:["a","an","the"],a:"a"},
+ {q:"one box, two ___.",o:["boxes","boxs","box"],a:"boxes"},
+ {q:"one city, two ___.",o:["cities","citys","cityes"],a:"cities"},
+ {q:"one woman, two ___.",o:["women","womans","womens"],a:"women"},
+ {q:"one person, two ___.",o:["people","persons","peoples"],a:"people"},
+ {q:"The male word for 'wife' is ___.",o:["husband","brother","uncle"],a:"husband"},
+ {q:"The male word for 'daughter' is ___.",o:["son","father","nephew"],a:"son"},
+ {q:"The male word for 'grandmother' is ___.",o:["grandfather","uncle","father"],a:"grandfather"},
+ {q:"40 = ___.",o:["forty","fourty","fourteen"],a:"forty"},
+ {q:"13 = ___.",o:["thirteen","thirty","thirtheen"],a:"thirteen"},
+ {q:"60 = ___.",o:["sixty","sixteen","sixtty"],a:"sixty"},
+ {q:"21 = ___.",o:["twenty-one","twelve-one","twenty-first"],a:"twenty-one"},
+]},
+{u:"Unit 3 · possessive 's, this/that, food, opposites, prices", qs:[
+ {q:"the dog of Marta → ___",o:["Marta's dog","Marta dog","Martas' dog"],a:"Marta's dog"},
+ {q:"the toys of the children → ___",o:["the children's toys","the childrens' toys","the children toys"],a:"the children's toys"},
+ {q:"\"Pedro's at home.\"  's = ",o:["is (verb)","possessive"],a:"is (verb)"},
+ {q:"\"Pedro's car is new.\"  's = ",o:["possessive","is (verb)"],a:"possessive"},
+ {q:"___ pen here is mine.",o:["This","These","Those"],a:"This"},
+ {q:"___ books over there are new.",o:["Those","That","This"],a:"Those"},
+ {q:"What's ___ here on the table?",o:["this","these","those"],a:"this"},
+ {q:"Look at ___ shoes over there.",o:["those","this","that"],a:"those"},
+ {q:"'rice' is ___.",o:["uncountable","countable"],a:"uncountable"},
+ {q:"'apple' is ___.",o:["countable","uncountable"],a:"countable"},
+ {q:"How ___ sugar do you want?",o:["much","many"],a:"much"},
+ {q:"How ___ eggs are there?",o:["many","much"],a:"many"},
+ {q:"The opposite of 'new' is ___.",o:["old","big","nice"],a:"old"},
+ {q:"The opposite of 'expensive' is ___.",o:["cheap","long","bad"],a:"cheap"},
+ {q:"The opposite of 'happy' is ___.",o:["sad","tall","cold"],a:"sad"},
+ {q:"The opposite of 'easy' is ___.",o:["difficult","small","old"],a:"difficult"},
+ {q:"How much ___ this coffee?",o:["is","are"],a:"is"},
+ {q:"How much ___ these books?",o:["are","is"],a:"are"},
+ {q:"$5 = ___.",o:["five dollars","five dollar","fives dollars"],a:"five dollars"},
+ {q:"Which one is a drink?",o:["water","bread","cheese"],a:"water"},
+]},
+{u:"Unit 4 · there is/are, prepositions, time, city/nature", qs:[
+ {q:"There ___ a hotel near here.",o:["is","are"],a:"is"},
+ {q:"There ___ four shops on my street.",o:["are","is"],a:"are"},
+ {q:"___ there a park near here?",o:["Is","Are"],a:"Is"},
+ {q:"___ there any banks near here?",o:["Are","Is"],a:"Are"},
+ {q:"The cat is ___ the box. (dentro)",o:["in","on","under"],a:"in"},
+ {q:"The book is ___ the shelf. (sobre)",o:["on","in","under"],a:"on"},
+ {q:"The ball is ___ the chair. (debajo)",o:["under","on","in"],a:"under"},
+ {q:"The shop is ___ the bank. (al lado)",o:["next to","under","in"],a:"next to"},
+ {q:"2:30 = ___.",o:["half past two","quarter past two","two o'clock"],a:"half past two"},
+ {q:"5:15 = ___.",o:["quarter past five","quarter to five","half past five"],a:"quarter past five"},
+ {q:"9:45 = ___.",o:["quarter to ten","quarter past nine","half past nine"],a:"quarter to ten"},
+ {q:"6:00 = ___.",o:["six o'clock","half past six","six fifteen"],a:"six o'clock"},
+ {q:"A place in a city:",o:["library","mountain","lake"],a:"library"},
+ {q:"A place in nature:",o:["mountain","station","museum"],a:"mountain"},
+ {q:"'cinema' is ___.",o:["city","nature"],a:"city"},
+ {q:"'river' is ___.",o:["nature","city"],a:"nature"},
+ {q:"Great film! 😀 It's ___.",o:["wonderful","terrible"],a:"wonderful"},
+ {q:"Bad hotel! 😡 It's ___.",o:["awful","lovely"],a:"awful"},
+ {q:"There ___ a museum in the centre.",o:["is","are"],a:"is"},
+ {q:"The café is ___ the bank and the shop. (entre)",o:["between","behind","under"],a:"between"},
+]},
+{u:"Unit 5 · present simple (I/you/we/they), questions, appearance", qs:[
+ {q:"___ you work here?",o:["Do","Does","Are"],a:"Do"},
+ {q:"Yes, I ___.",o:["do","does","am"],a:"do"},
+ {q:"We ___ English every day. (estudiar)",o:["study","studies","studying"],a:"study"},
+ {q:"They ___ in Corrientes.",o:["live","lives","living"],a:"live"},
+ {q:"I ___ eat meat. (negativo)",o:["don't","doesn't","am not"],a:"don't"},
+ {q:"You ___ have a car. (negativo)",o:["don't","doesn't","aren't"],a:"don't"},
+ {q:"___ do you go on holiday?",o:["Where","Who","What"],a:"Where"},
+ {q:"___ do you get up?",o:["When","Where","Who"],a:"When"},
+ {q:"___ do you go to work? — By bus.",o:["How","Who","When"],a:"How"},
+ {q:"___ do you live with?",o:["Who","What","Where"],a:"Who"},
+ {q:"___ do you like? — Rock music.",o:["What","Who","When"],a:"What"},
+ {q:"Which is an appearance adjective?",o:["short","happy","cold"],a:"short"},
+ {q:"Which is an appearance adjective?",o:["slim","angry","new"],a:"slim"},
+ {q:"The opposite of 'old' (person) is ___.",o:["young","new","big"],a:"young"},
+ {q:"The opposite of 'short' (height) is ___.",o:["tall","small","long"],a:"tall"},
+ {q:"cook ___",o:["dinner","football","hello"],a:"dinner"},
+ {q:"go ___",o:["home","a cake","the internet"],a:"home"},
+ {q:"study ___",o:["English","football","dinner"],a:"English"},
+ {q:"listen to ___",o:["music","football","home"],a:"music"},
+ {q:"___ you have a dog?",o:["Do","Does","Are"],a:"Do"},
+]},
+];
+
+const KS=["A","B","C","D"];
+const board=document.getElementById('board');
+const nameEl=document.getElementById('stName'), comEl=document.getElementById('stCom');
+const sendBtn=document.getElementById('send'), astatus=document.getElementById('astatus'), gcount=document.getElementById('gcount');
+const norm=s=>(s||"").toString().toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+let total=0; UNITS.forEach(u=>total+=u.qs.length);
+
+function doneBefore(){ try{ return localStorage.getItem('exam_'+EXAM_ID)||""; }catch(e){ return ""; } }
+
+function render(){
+  UNITS.forEach((unit,ui)=>{
+    const pl=document.createElement('div'); pl.className='part-label'; pl.textContent=unit.u; board.appendChild(pl);
+    unit.qs.forEach((it,qi)=>{
+      const item=document.createElement('div'); item.className='qitem'; item.dataset.unit=ui; item.dataset.ans=norm(it.a);
+      const opts=it.o.map((o,i)=>`<button type="button" class="opt" data-v="${o.replace(/"/g,'&quot;')}" aria-pressed="false"><span class="k">${KS[i]}</span><span>${o}</span></button>`).join("");
+      item.innerHTML=`<div class="qtext"><span class="qn">${qi+1}.</span>${it.q}</div><div class="opts">${opts}</div>`;
+      board.appendChild(item);
+    });
+  });
+}
+function updateCount(){ const n=[...document.querySelectorAll('.qitem')].filter(i=>i.dataset.value).length; gcount.innerHTML=`<b>${n}</b>/${total}`; }
+
+board.addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(!b) return;
+  const item=b.closest('.qitem');
+  item.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+  item.dataset.value=b.dataset.v; updateCount();
+});
+
+function showDone(nombre, waUrl){
+  document.getElementById('app').innerHTML =
+    `<div class="done"><div class="ic">📲</div><h2>¡Último paso!</h2>`+
+    `<p>Gracias${nombre?`, <b>${nombre}</b>`:''}. Para entregar, enviá el resultado a tu profe por WhatsApp.</p>`+
+    `<p><a class="btn send" style="display:inline-block;text-decoration:none;margin-top:12px" href="${waUrl}" target="_blank" rel="noopener">Enviar por WhatsApp ✅</a></p>`+
+    `<p style="margin-top:10px">Se abre WhatsApp con el resultado ya escrito: solo tocá el botón <b>enviar</b> (➤).</p></div>`;
+  document.getElementById('bar').style.display='none';
+  document.getElementById('warn').style.display='none';
+}
+function showAlready(when){
+  document.getElementById('app').innerHTML =
+    `<div class="done" style="border-color:var(--coral)"><div class="ic">🔒</div><h2>Ya hiciste este examen</h2>`+
+    `<p>Se registró tu entrega${when?` el <b>${when}</b>`:''}.</p><p>Este examen es de un solo intento.</p></div>`;
+  document.getElementById('bar').style.display='none';
+  document.getElementById('warn').style.display='none';
+}
+
+sendBtn.addEventListener('click', async ()=>{
+  if(!nameEl.value.trim()){ astatus.textContent='✱ Escribí tu nombre.'; astatus.style.color='var(--bad)'; nameEl.focus(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const items=[...document.querySelectorAll('.qitem')];
+  const unanswered=items.filter(i=>!i.dataset.value).length;
+  if(unanswered>0 && sendBtn.dataset.armed!=='1'){
+    sendBtn.dataset.armed='1'; astatus.textContent=`Faltan ${unanswered}. Tocá de nuevo para enviar igual.`; astatus.style.color='var(--bad)'; return;
+  }
+  // score
+  const per=UNITS.map(()=>({ok:0,tot:0})); let score=0; const wrong=[];
+  items.forEach(it=>{ const u=+it.dataset.unit; per[u].tot++;
+    const ok = it.dataset.value && norm(it.dataset.value)===it.dataset.ans;
+    if(ok){ per[u].ok++; score++; } else { wrong.push(`U${u+1}`); }
+  });
+  const pct=Math.round(score/items.length*100);
+  const name=nameEl.value.trim(), com=comEl.value.trim();
+  const when=new Date().toLocaleString('es-AR');
+  const msg = `*Examen final ${EXAM_ID}*\n`+
+    `Nombre: ${name}\n`+ (com?`Curso: ${com}\n`:'')+
+    `Puntaje: ${score}/${items.length} (${pct}%)\n`+
+    `Fecha: ${when}\n\nPor unidad:\n`+
+    per.map((p,i)=>`U${i+1}: ${p.ok}/${p.tot}`).join('\n');
+  const waUrl = `https://wa.me/${WA}?text=`+encodeURIComponent(msg);
+  document.querySelectorAll('.qitem,.namecard').forEach(el=>el.classList.add('locked'));
+  sendBtn.disabled=true; astatus.textContent='';
+  try{ localStorage.setItem('exam_'+EXAM_ID, when); }catch(e){}
+  showDone(name, waUrl);
+  try{ window.open(waUrl,'_blank'); }catch(e){}
+});
+
+/* init */
+const prev=doneBefore();
+if(prev){ showAlready(prev); } else { render(); updateCount(); }
+const root=document.documentElement;
+document.getElementById('theme').addEventListener('click',()=>{ const cur=root.getAttribute('data-theme'); const isDark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches; root.setAttribute('data-theme', isDark?'light':'dark'); });
+</script>
