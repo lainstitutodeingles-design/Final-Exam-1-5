@@ -1,0 +1,69 @@
+<title>Autorizar nuevo intento</title>
+<meta name="google" content="notranslate">
+<script>try{var h=document.documentElement;h.lang="es";h.setAttribute("translate","no");h.classList.add("notranslate");}catch(e){}</script>
+<style>
+  :root{
+    --bg:#FBFAF6; --surface:#FFFFFF; --surface-2:#F4F1EA; --ink:#20303A; --muted:#66757E; --line:#E7E1D5;
+    --accent:#0E7C86; --accent-soft:#DCEFEF; --coral:#E8613C; --ok:#1F9D63; --ok-soft:#E1F3E9; --bad:#D2453F;
+    --shadow:0 1px 2px rgba(28,40,46,.06), 0 10px 30px rgba(28,40,46,.08); --r:16px;
+    --serif:"Fraunces",Georgia,serif; --sans:"Mulish",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  :root:not([data-theme="light"]){@media (prefers-color-scheme:dark){
+    --bg:#12181B; --surface:#1A2226; --surface-2:#222C31; --ink:#E9EEF0; --muted:#9AAAB2; --line:#2C383E;
+    --accent:#4FC3CE; --accent-soft:#193338; --coral:#F0784F; --ok:#4FBE85; --ok-soft:#173026; --bad:#E9736C;}}
+  :root[data-theme="dark"]{
+    --bg:#12181B; --surface:#1A2226; --surface-2:#222C31; --ink:#E9EEF0; --muted:#9AAAB2; --line:#2C383E;
+    --accent:#4FC3CE; --accent-soft:#193338; --coral:#F0784F; --ok:#4FBE85; --ok-soft:#173026; --bad:#E9736C;}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;margin:0;min-height:100%;
+    display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:30px 24px;max-width:460px;width:100%;text-align:center}
+  .ic{font-size:46px}
+  h1{font-family:var(--serif);font-weight:600;font-size:24px;margin:10px 0 6px}
+  p{color:var(--muted);font-size:15px;margin:6px 0}
+  .btn{font-family:var(--sans);font-weight:800;font-size:16px;border:0;border-radius:12px;cursor:pointer;
+    padding:14px 24px;margin-top:16px;width:100%;transition:.15s}
+  .btn.main{background:var(--coral);color:#fff}.btn.main:hover{filter:brightness(1.06)}
+  .btn.go{background:var(--accent);color:#fff;text-decoration:none;display:inline-block}
+  .ok-box{background:var(--ok-soft);border:1px solid var(--ok);color:var(--ok);border-radius:12px;
+    padding:12px;margin-top:16px;font-weight:800;font-size:15px}
+  .hidden{display:none}
+  .tip{font-size:12.5px;margin-top:16px}
+</style>
+
+<div class="card">
+  <div id="before">
+    <div class="ic">🔄</div>
+    <h1>Autorizar nuevo intento</h1>
+    <p>Si ya rendiste el examen y tu profe te autorizó a hacerlo otra vez, tocá el botón.</p>
+    <button class="btn main" id="reset">Autorizar a rendir nuevamente</button>
+    <p class="tip">⚠️ Tenés que abrir esta página en el <b>mismo celular y navegador</b> donde rendiste.</p>
+  </div>
+  <div id="after" class="hidden">
+    <div class="ic">✅</div>
+    <h1>¡Listo!</h1>
+    <div class="ok-box">Tu intento fue reiniciado.</div>
+    <p>Ahora volvé a abrir el <b>link del examen</b> para rendir de nuevo.</p>
+    <a class="btn go" id="golink" href="#" rel="noopener">Ir al examen ▶</a>
+  </div>
+</div>
+
+<script>
+/* 👉 Link de tu examen. Por defecto apunta a index.html en la MISMA carpeta.
+   Si tu examen está en otra dirección, pegá su link completo acá. */
+const EXAM_URL = "index.html";
+
+document.getElementById('reset').addEventListener('click', ()=>{
+  try{
+    // borra el "ya rendido" de cualquier examen guardado en este navegador
+    Object.keys(localStorage).forEach(k=>{ if(k.indexOf('exam_')===0) localStorage.removeItem(k); });
+  }catch(e){}
+  document.getElementById('before').classList.add('hidden');
+  document.getElementById('after').classList.remove('hidden');
+  const a=document.getElementById('golink'); a.href=EXAM_URL||'index.html';
+});
+
+const root=document.documentElement;
+if(!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme:dark)').matches){/* respeta sistema */}
+</script>
